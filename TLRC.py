@@ -76,7 +76,7 @@ def update_details(anxiety, moves, items, move, curr_effects):
     # Break Down Movement
     move_set = move.split(",")
     if len(move_set) > 1:
-         
+         pass
 
     if "glasses" in items:
         curr_effects["see_tumbler"] = True
