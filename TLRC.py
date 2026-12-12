@@ -5,9 +5,8 @@ def main():
     
     input("Press any key to start.")
 
-    # --------- STATUS BAR 
-    # Variables
-    anxiety = 0
+    # --------- BASE INFO 
+    anxiety = 10
     moves = 0
     time = "2:00"
     items = []
@@ -17,48 +16,20 @@ def main():
                     "2nd_item" : False,
                     "3rd_item" : False,}
 
-    # MOVE
-    curr_status = []
-    curr_tile = ""
-    nearby_tiles = []
+    location = {
+         "coordinate" : (2, 0),
+         "current_tile" : "",
+         "nearby_tiles" : [],
+         "active_status" : []
+    }
 
     # --------- MAP
     # BASE
-    tlrc_lounge = """
-    ╔══════════════════════════════════════════════════════════════╗
-    ║  SOCIAL ANXIETY: ▓░░░░░░░░░░ 10%            TIME: 2:00 PM    ║
-    ╠═══════════════════════════════════╦══════════════════════════╣
-    ║  TLRC LOUNGE               [o]-[o]║  INVENTORY               ║
-    ║                                   ║                          ║
-    ║  ┌──────┐ ┌──────┐ ┌──────┐ ┌───┐ ║                          ║
-    ║  │ ═☼═  │ │ ═oo═ │ │ ═ooo │ │ o═│ ║                          ║
-    ║  └──▲───┘ └──────┘ └──────┘ └───┘ ║                          ║
-    ║    YOU                            ║  ───────────────────     ║
-    ║             o  o  o     o  o      ║  MAP LEGEND              ║
-    ║ * *▓▓▓▓▓▓▓▓▓▓▓▓═════▓▓▓▓▓▓════╗   ║  ☼ / o   You / People    ║
-    ║                               ╚═══║  ▓▓▓▓▓▓  Table           ║
-    ║       o  o oo  o  o       oooo   o║  ┌───┐   Sofa            ║
-    ║══════▓▓▓▓▓▓*▓▓▓▓▓▓ ▓▓▓▓▓▓ [oo]   o║  *       Tumbler         ║
-    ║                                   ║  ═╗      Ext. Cord       ║
-    ║          o     o  o  o            ║  ▒▒▒▒    Doorway         ║
-    ║▓▓▓▓*▓▓▓▓▓▓▓▓▓▓*[=]▓▓▓▓▓▓═▓▓▓▓▓▓ * ║                          ║
-    ║                              ╚════║  ───────────────────     ║
-    ║       o  o  o  o  o  o            ║  STATUS                  ║
-    ║    ▓▓▓▓▓▓*▓▓▓▓▓▓*▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓**║  - Seated on sofa        ║
-    ║                                   ║                          ║
-    ║               ▒▒▒▒                ║                          ║
-    ╠══════════════════════════════════════════════════════════════╣
-    ║   Direction: [W] Up [A] Left [S] Down [D] Right              ║
-    ║                    (Separate with comma)                     ║
-    ║   Move set: (optional)                                       ║
-    ║   [1] 1st Item [2] 2nd Item [3] 3rd Item [Q] Excuse [E] Slow ║
-    ╠══════════════════════════════════════════════════════════════╣
-    ║   Move:
-    ╚══════════════════════════════════════════════════════════════╝
-    """
+    update_details(anxiety, moves, items, "", curr_effects, location)
     move = input("Move: ")
 
-def update_details(anxiety, moves, items, move, curr_effects):
+
+def update_details(anxiety, moves, items, move, curr_effects, location):
     # Update the details in the lounge map
     # Update anxiety bar
     anxiety_bar = "▓" * (anxiety // 10) + "░" * (10 - anxiety // 10)
@@ -82,3 +53,42 @@ def update_details(anxiety, moves, items, move, curr_effects):
         curr_effects["see_tumbler"] = True
     if "glasses+" in items:
             curr_effects["see_chord"] = True
+
+    map_loader(anxiety_str, time_str, items, move_set, location, curr_effects)
+
+def map_loader(anxiety_str, time_str, items, move_set, location, curr_effects):
+    map = f"""
+    ╔═════════════════════════════════════════════════════════════╗
+    ║{anxiety_str:^40}{time_str:^20} ║
+    ╠═════════════════════════════════════════════════════════════╝
+    ║ ITEMS: {', '.join(items):<53}║
+    ╠═══════════════════════════════════╦═════════════════════════╝
+    ║  TLRC LOUNGE               [o]-[o]║
+    ║                                   ║
+    ║  ┌──────┐ ┌──────┐ ┌──────┐ ┌───┐ ║
+    ║  │ ═=═  │ │ ═oo═ │ │ ═ooo │ │ o═│ ║
+    ║  └──────┘ └──────┘ └──────┘ └───┘ ║
+    ║    ☼ < YOU                        ║
+    ║             o  o  o     o  o      ║
+    ║ * *▓▓▓▓▓▓▓▓▓▓▓▓═════▓▓▓▓▓▓════╗   ║
+    ║                               ╚═══║
+    ║       o  o oo  o  o       oooo   o║
+    ║══════▓▓▓▓▓▓*▓▓▓▓▓▓ ▓▓▓▓▓▓ [oo]   o║
+    ║                                   ║
+    ║          o     o  o  o            ║
+    ║▓▓▓▓*▓▓▓▓▓▓▓▓▓▓*[=]▓▓▓▓▓▓═▓▓▓▓▓▓ * ║
+    ║                              ╚════║
+    ║       o  o  o  o  o  o            ║
+    ║    ▓▓▓▓▓▓*▓▓▓▓▓▓*▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓**║
+    ║                                   ║
+    ║               ▒▒▒▒                ║
+    ╠════════════════════════════════════════════════════════════╗
+    ║ Direction: [W] Up [A] Left [S] Down [D] Right              ║
+    ║                  (Separate with comma)                     ║
+    ║ Move set: (optional)                                       ║
+    ║ [1] 1st Item [2] 2nd Item [3] 3rd Item [Q] Excuse [E] Slow ║
+    ╠════════════════════════════════════════════════════════════╣
+    ║"""
+    print(map, end="")
+
+main()
